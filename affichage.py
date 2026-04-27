@@ -41,19 +41,18 @@ def affichageCreature():
         
         for nouriture in nourritureArray:
             x, y = nouriture.position
-            pygame.draw.circle(screen, (255, 0, 0), (int(x), int(y)), nouriture.taille)
+            pygame.draw.circle(screen, (255, 0, 0), (int(x), int(y)), nouriture.energie)
         
         for creat in creatureArray:
             x, y = creat.position
             pygame.draw.circle(screen, (0, 255, 0), (int(x), int(y)), creat.taille)
             
 
-
-
-        print(len(creatureArray))
-        tour()
         countTour +=1
-        print("Tour" + str(countTour) + " fini")
+        print("Tour" + str(countTour))
+        
+        tour()
+        
 
         # Mettre à jour l'écran
         pygame.display.flip()

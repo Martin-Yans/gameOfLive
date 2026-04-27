@@ -21,6 +21,7 @@ class creature:
 
         self.position = (self.position[0] + newDeplacement[0], self.position[1] + newDeplacement[1])
         self.energieActuel -= ((newDeplacement[0] + newDeplacement[1]) * self.taille) * 0.1
+        self.energieActuel = min(max(0.0, self.energieActuel), self.energieMax)
 
 
 

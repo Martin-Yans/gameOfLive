@@ -21,8 +21,8 @@ def setEnvironment():
         taille = random.randint(5,15)
         vitesse = math.exp(-taille * 0.1) * 80
         vision = math.exp(taille * 0.01) * 50
-        energieMax = 100
-        energieActuelle = 100
+        energieMax = 5*taille
+        energieActuelle = energieMax
 
 
 
@@ -61,10 +61,11 @@ def tour():
         if creat.energieActuel <= 0 :
             deatCreature(creat)
             continue
-
-    for nouriture in nouritureArray:
+    index = 0
+    for nouriture in nouritureArray[:]:
+        index += 1 
         nouriture.time -= 1
-        if nouriture.time <= 0 and nouriture.energie <= 0:
+        if nouriture.time <= 0 or nouriture.energie <= 0:
             deatNouriture(nouriture)
             continue
 
@@ -72,26 +73,39 @@ def tour():
         for creat in creatureArray:
             if checkCollision(creat, nouriture):
                 creatureCandidate.append(creat)
-
-        creatureCandidate.sort(reverse=True, key=lambda x:x.taille)
-
+        
+        creatureCandidate.sort(reverse=True, key=lambda x:x.taille)        
+           
         for creat in creatureCandidate:
-            energieEat = min(creat.energieMax - creat.energieActuel, nouriture.energie)
-            if nouriture.time <= 0 and nouriture.energie <= 0:
-                deatNouriture(nouriture)
-                break
+            if nouriture.energie <= 0:
+                break    
+            
+            gap = max(0.0, creat.energieMax - creat.energieActuel)
+            energieEat = min(gap, nouriture.energie)
             creat.manger(energieEat)
             nouriture.energie -= energieEat
             
+            if nouriture.energie <= 0:
+                
+                deatNouriture(nouriture)
         
-        nouriture.grandir()
+        if nouriture in nouritureArray:
+            nouriture.grandir()
+                
+           
+            
+
+
+
+        
+                
 
 
 def checkCollision(creature, nouriture):
     dx = creature.position[0] - nouriture.position[0]
     dy = creature.position[1] - nouriture.position[1]
     distance_squared = dx**2 + dy**2
-    sum_radii_squared = (creature.taille + nouriture.taille) ** 2
+    sum_radii_squared = (creature.taille + nouriture.energie) ** 2
     return distance_squared < sum_radii_squared
 
 
