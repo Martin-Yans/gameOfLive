@@ -1,9 +1,9 @@
 class creature:
-    def __init__(self, vitesse, energieMax = 100, energieActuel = 50, taille = 10, vision = 10, position = (0,0)):
+    def __init__(self, vitesse, taille = 10, vision = 10, position = (0,0)):
         self.vitesse = vitesse
-        self.energieMax = energieMax
-        self.energieActuel = energieActuel
-        self.taille = taille
+        self.energieMax = 5*taille
+        self.energieActuel = self.energieMax
+        self.taille = min(20, max(2, taille))
         self.vision = vision
         self.position = position
 
@@ -17,10 +17,12 @@ class creature:
         + " , la position est de " + str(self.position))
 
 
-    def deplace(self, newDeplacement):
+    def deplace(self, newDeplacement, screen):
 
-        self.position = (self.position[0] + newDeplacement[0], self.position[1] + newDeplacement[1])
-        self.energieActuel -= ((newDeplacement[0] + newDeplacement[1]) * self.taille) * 0.1
+        horizontalDeplacement = max(0, min(screen[0], self.position[0] + newDeplacement[0]))
+        verticalDeplacement = max(0, min(screen[1], self.position[1] + newDeplacement[1]))
+        self.position = ( horizontalDeplacement, verticalDeplacement)
+        self.energieActuel -= ((horizontalDeplacement + verticalDeplacement) * self.taille) * 0.1
         self.energieActuel = min(max(0.0, self.energieActuel), self.energieMax)
 
 

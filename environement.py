@@ -3,10 +3,11 @@ import random
 from creature import creature
 from nouriture import nouriture
 
-sceen = (800, 600)
+screen = (800, 600)
 
 creatureArray = []
 nouritureArray = []
+deadCreatureArray = []
 
 def setEnvironment():
     global creatureArray, nouritureArray
@@ -19,16 +20,12 @@ def setEnvironment():
 
         
         taille = random.randint(5,15)
-        vitesse = math.exp(-taille * 0.1) * 80
+        vitesse = math.exp(-taille * 0.4) * 80
         vision = math.exp(taille * 0.01) * 50
-        energieMax = 5*taille
-        energieActuelle = energieMax
-
 
 
 
         creatureArray.append(creature(vitesse, 
-                                      energieMax, energieActuelle, 
                                       taille, 
                                       vision, 
                                       (random.randint(0, 800), random.randint(0, 600))))
@@ -41,10 +38,14 @@ def setEnvironment():
 
 
 def getEnvironment():
-    return sceen, creatureArray, nouritureArray
+    return screen, creatureArray, nouritureArray
 
 def deatCreature(creature):
+    deadCreatureArray.append(creature)
     creatureArray.remove(creature)
+
+def getDeadCreature():
+    return deadCreatureArray
 
 def deatNouriture(nouriture):
     nouriture.time = 0
@@ -55,13 +56,31 @@ def reductionNouriture(nouriture, energie):
     nouriture.taille = nouriture.energie * 5
 
 def tour():
+
+    if random.random() < 0.3:
+        energie = random.randint(1, 20)
+        peremption = random.randint(5, 20)
+        nouritureArray.append(nouriture(energie, peremption))
+
+    tourCreature()
+    
+    tourNouriture()
+
+
+           
+def tourCreature():
     for creat in creatureArray:
         vitesse = creat.vitesse
-        creat.deplace(((random.random()-0.5)*vitesse, (random.random()-0.5)*vitesse))
+        creat.deplace(((random.random()-0.5)*vitesse, (random.random()-0.5)*vitesse), screen)
         if creat.energieActuel <= 0 :
             deatCreature(creat)
             continue
+
+
+def tourNouriture():
+
     index = 0
+
     for nouriture in nouritureArray[:]:
         index += 1 
         nouriture.time -= 1
@@ -91,11 +110,6 @@ def tour():
         
         if nouriture in nouritureArray:
             nouriture.grandir()
-                
-           
-            
-
-
 
         
                 
