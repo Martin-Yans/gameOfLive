@@ -1,5 +1,6 @@
 import math
 import random
+import copy
 from creature import creature
 from nouriture import nouriture
 
@@ -55,8 +56,19 @@ def reductionNouriture(nouriture, energie):
     nouriture.energie -= energie
     nouriture.taille = nouriture.energie * 5
 
-def tour():
 
+
+def checkCollision(creature, nouriture):
+    dx = creature.position[0] - nouriture.position[0]
+    dy = creature.position[1] - nouriture.position[1]
+    distance_squared = dx**2 + dy**2
+    sum_radii_squared = (creature.taille + nouriture.energie) ** 2
+    return distance_squared < sum_radii_squared
+
+
+
+def tour():
+    
     if random.random() < 0.3:
         energie = random.randint(1, 20)
         peremption = random.randint(5, 20)
@@ -75,6 +87,7 @@ def tourCreature():
         if creat.energieActuel <= 0 :
             deatCreature(creat)
             continue
+        creat.timeAlive += 1
 
 
 def tourNouriture():
@@ -112,14 +125,19 @@ def tourNouriture():
             nouriture.grandir()
 
         
-                
+def newGeneration():
+    creatureArray.extend(deadCreatureArray)
+    resetDeadCreature()
+    creatureArray.sort(reverse=True, key=lambda x:x.timeAlive)
+    print(len(creatureArray))
+    copyCreatureArray = creatureArray[:20]
+    creatureArray.clear()
+    for creat in copyCreatureArray:
+        creatureArray.append(creat)
+        for _ in range(4):
+            copyCreat = copy.deepcopy(creat)
+            creatureArray.append(copyCreat.mutation(screen))
 
 
-def checkCollision(creature, nouriture):
-    dx = creature.position[0] - nouriture.position[0]
-    dy = creature.position[1] - nouriture.position[1]
-    distance_squared = dx**2 + dy**2
-    sum_radii_squared = (creature.taille + nouriture.energie) ** 2
-    return distance_squared < sum_radii_squared
-
-
+def resetDeadCreature():
+    deadCreatureArray.clear()
