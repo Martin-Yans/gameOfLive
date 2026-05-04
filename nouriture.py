@@ -10,7 +10,7 @@ class nouriture :
     
 
     def grandir(self):
-        if self.time <= 0 and self.energie <= 0 :
+        if (self.time != None and self.time <= 0) or self.energie + 1 > 20 :
             return
         self.energie += 1
         self.taille = self.energie

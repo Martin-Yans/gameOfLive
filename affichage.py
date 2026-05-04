@@ -1,23 +1,30 @@
-import time
+import numpy as np
+import matplotlib.pyplot as plt
+
 
 import pygame
 import sys
 
-from environement import getEnvironment, tour, newGeneration
-from creature import creature
+from environement import getEnvironment, tour, newGeneration, getBestCreature
 
 
-def affichageCreature():
+countGeneration = 0
+
+def affichageGraphicCreature():
+
+    # Initialisation
+    pygame.init()
+
+
+
+    global countGeneration
 
     env = getEnvironment()
     screenScale = env[0]
     creatureArray = env[1]
     nourritureArray = env[2]
-
-
-    # Initialisation
-    pygame.init()
-
+    
+    
     # Créer une fenêtre
     screen = pygame.display.set_mode((screenScale[0], screenScale[1]))
     pygame.display.set_caption("jeu de la vie")
@@ -25,7 +32,7 @@ def affichageCreature():
     # Couleurs
     WHITE = (255, 255, 255)
     
-    countGeneration = 0
+    
     
 
     # Boucle principale
@@ -42,6 +49,7 @@ def affichageCreature():
 
 
         countGeneration += 1
+        #if countGeneration % 10 == 0 :
         print("generation : " + str(countGeneration))
      
         
@@ -64,12 +72,12 @@ def affichageCreature():
                 x, y = creat.position
                 pygame.draw.circle(screen, (0, 255, 0), (int(x), int(y)), creat.taille)
 
-            print(len(creatureArray))
-            print(creatureArray[0].statCreature())
+
 
             countTour +=1
+            #if countTour % 100 == 0:
             print("Tour" + str(countTour))
-            
+            print(len(creatureArray))
             
             pygame.display.flip()
             #time.sleep(0.01)
@@ -81,6 +89,27 @@ def affichageCreature():
         pygame.display.flip()
         
 
-    # Quitter proprement
     pygame.quit()
+    statisticalChart()
     sys.exit()
+
+
+def statisticalChart():
+    s = getBestCreature()
+    if len(s) == 0:
+        print("statisticalChart: aucune donnée (bestTimeCreature vide).")
+        return
+
+    t = np.arange(len(s))
+    s_arr = np.asarray(s, dtype=float)
+
+    fig, ax = plt.subplots(figsize=(10, 6), dpi=100)
+
+    ax.plot(t, s_arr)
+
+    ax.set(xlabel="Génération (indice)", ylabel="Meilleur timeAlive")
+    ax.grid()
+
+    fig.savefig("liveOfGeneration.png")
+    plt.show()
+    plt.close(fig)
